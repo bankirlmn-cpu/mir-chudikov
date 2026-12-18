@@ -88,6 +88,7 @@ func _build_environment() -> void:
 	add_child(fill)
 
 func _build_arena() -> void:
+	_add_world_assets()
 	_box("Crypt foundation", Vector3(0,-0.5,0), Vector3(32,1,32), Color("#252e3c"))
 	# Stone floor with alternating inset slabs.
 	for x in range(-15, 16, 3):
@@ -119,6 +120,34 @@ func _build_arena() -> void:
 		glow.light_energy = 0.35
 		glow.omni_range = 2.5
 		add_child(glow)
+
+
+func _add_world_assets() -> void:
+	# Licensed CC0 modular dungeon pieces make the crypt feel like a real place.
+	_add_asset("packs/modular-dungeon-kit/room-large.glb", Vector3(0,-0.48,0), Vector3(16,1,16), 0.0)
+	_add_asset("packs/modular-dungeon-kit/gate-metal-bars.glb", Vector3(0,0,-14.1), Vector3(2.4,2.4,2.4), 0.0)
+	_add_asset("packs/modular-dungeon-kit/stairs-wide.glb", Vector3(0,0.04,12.0), Vector3(2.8,2.8,2.8), 0.0)
+	_add_asset("packs/graveyard-kit/tombstone-a.glb", Vector3(-10,0,3), Vector3(1.3,1.3,1.3), -0.2)
+	_add_asset("packs/graveyard-kit/tombstone-b.glb", Vector3(10,0,-3), Vector3(1.3,1.3,1.3), 0.25)
+	_add_asset("packs/graveyard-kit/dead-tree.glb", Vector3(-11,0,-8), Vector3(2.2,2.2,2.2), 0.4)
+	_add_asset("packs/graveyard-kit/dead-tree.glb", Vector3(11,0,8), Vector3(2.2,2.2,2.2), -0.6)
+	_add_asset("packs/modular-dungeon-kit/room-small-variation.glb", Vector3(-10,0,-10), Vector3(2.0,2.0,2.0), 0.0)
+	_add_asset("packs/modular-dungeon-kit/room-small-variation.glb", Vector3(10,0,10), Vector3(2.0,2.0,2.0), PI)
+
+func _add_asset(relative_path: String, pos: Vector3, asset_scale: Vector3, yaw: float) -> void:
+	var path := "res://assets/model_library/" + relative_path
+	if not ResourceLoader.exists(path):
+		return
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		return
+	instance.position = pos
+	instance.scale = asset_scale
+	instance.rotation.y = yaw
+	add_child(instance)
 
 func _build_pillar(p: Vector3) -> void:
 	_box("Gothic pillar",p+Vector3(0,1.65,0),Vector3(1.45,3.3,1.45),Color("#536174"))
@@ -204,6 +233,10 @@ func _spawn_enemy(kind: String, pos: Vector3) -> void:
 		health = 125
 		speed = 1.55
 	var model_path := "res://assets/model_library/packs/animated-characters-survivors/zombie-a.glb"
+	if kind == "ranged":
+		model_path = "res://assets/model_library/packs/animated-characters-survivors/zombie-c.glb"
+	elif kind == "brute":
+		model_path = "res://assets/model_library/packs/animated-characters-survivors/survivor-male-b.glb"
 	var model_loaded := false
 	if ResourceLoader.exists(model_path):
 		var model_pack := load(model_path) as PackedScene
