@@ -278,7 +278,6 @@ func _finish(won: bool) -> void:
 	restart.size = Vector2(200,75)
 	restart.pressed.connect(func(): get_tree().reload_current_scene())
 	get_child(get_child_count()-1).add_child(restart)
-	if not won:
 
 func _update_hud() -> void:
 	if is_instance_valid(hud):
