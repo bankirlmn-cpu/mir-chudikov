@@ -242,9 +242,9 @@ func _update_enemies(delta: float) -> void:
 			enemies.erase(e)
 			continue
 		var kind: String = e.get_meta("kind")
-		var to_player := player.global_position - e.global_position
+		var to_player: Vector3 = player.global_position - e.global_position
 		to_player.y = 0
-		var distance := to_player.length()
+		var distance: float = to_player.length()
 		var cd := maxf(0.0,float(e.get_meta("attack_cd"))-delta)
 		e.set_meta("attack_cd",cd)
 		if kind == "ranged":
