@@ -11,6 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch required CC0 character models
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/Hidencod/tge-assets.git /tmp/tge-assets
+          cd /tmp/tge-assets
+          git sparse-checkout set packs/animated-characters-protagonists packs/animated-characters-survivors packs/graveyard-kit packs/mini-dungeon packs/nature-kit
+          mkdir -p "$GITHUB_WORKSPACE/godot/assets/model_library/packs"
+          cp -R packs/* "$GITHUB_WORKSPACE/godot/assets/model_library/packs/"
+          cp LICENSE "$GITHUB_WORKSPACE/godot/assets/model_library/LICENSE"
       - name: Install Java
         uses: actions/setup-java@v5
         with:
