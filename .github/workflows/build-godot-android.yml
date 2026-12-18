@@ -51,6 +51,10 @@ jobs:
           set -o pipefail
           godot --headless --path godot --export-debug "Android" build/MirChudikov.apk --verbose 2>&1 | tee godot/build/export.log
           test -s godot/build/MirChudikov.apk
+          # Sign the APK with a CI-only Android debug key so Android Package Installer accepts it.
+          keytool -genkeypair -v -keystore godot/build/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks godot/build/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey godot/build/MirChudikov.apk
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --verbose --print-certs godot/build/MirChudikov.apk
           unzip -t godot/build/MirChudikov.apk
           echo "APK_SIZE=$(du -h godot/build/MirChudikov.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
