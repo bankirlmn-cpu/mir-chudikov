@@ -20,6 +20,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
+      - name: Fetch CC0 model library
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/Hidencod/tge-assets.git /tmp/tge-assets
+          cd /tmp/tge-assets
+          git sparse-checkout set packs/platformer-kit packs/nature-kit packs/pirate-kit packs/graveyard-kit packs/cube-pets packs/mini-characters packs/castle-kit packs/mini-dungeon
+          git checkout main
+          mkdir -p "$GITHUB_WORKSPACE/app/src/main/assets/model_library"
+          cp -R packs "$GITHUB_WORKSPACE/app/src/main/assets/model_library/"
+          cp LICENSE "$GITHUB_WORKSPACE/app/src/main/assets/model_library/LICENSE_CC0.txt"
+          du -sh "$GITHUB_WORKSPACE/app/src/main/assets/model_library/packs"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Report APK size
@@ -28,7 +38,8 @@ jobs:
           BYTES=$(stat -c%s "$APK")
           echo "APK_SIZE_BYTES=$BYTES" >> "$GITHUB_STEP_SUMMARY"
           echo "APK_SIZE_MIB=$(awk "BEGIN {printf \"%.2f\", $BYTES/1048576}") MiB" >> "$GITHUB_STEP_SUMMARY"
-          echo "Note: the 100 MiB production requirement is enforced for the final release build, not this foundation prototype." >> "$GITHUB_STEP_SUMMARY"
+          echo "Bundled CC0 3D model library from Kenney: model_library/packs (Platformer, Nature, Pirate, Graveyard, Cube Pets, Mini Characters, Castle, Mini Dungeon)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BYTES" -lt 10485760 ]; then echo "APK is below requested 10 MiB threshold" >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
       - name: Upload APK
         uses: actions/upload-artifact@v5
         with:
