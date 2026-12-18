@@ -74,33 +74,35 @@ func _build_world() -> void:
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Miko"
-	var imported_model := _add_glb_model(player, "res://assets/model_library/packs/animated-characters-protagonists/adventurer.glb", Vector3(0.85,0.85,0.85))
+	var imported_model := _add_glb_model(player, "res://assets/model_library/packs/animated-characters-protagonists/adventurer.glb", Vector3(0.85, 0.85, 0.85))
 	if not imported_model:
 		var body := MeshInstance3D.new()
 		var mesh := CapsuleMesh.new()
-	mesh.radius = 0.48
-	mesh.height = 1.65
-	body.mesh = mesh
+		mesh.radius = 0.48
+		mesh.height = 1.65
+		body.mesh = mesh
 		body.position.y = 0.83
 		body.material_override = _mat(Color("#39b7a5"))
 		player.add_child(body)
+
 		var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.36
-	head_mesh.height = 0.72
-	head.mesh = head_mesh
-		head.position = Vector3(0,1.68,-0.05)
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.36
+		head_mesh.height = 0.72
+		head.mesh = head_mesh
+		head.position = Vector3(0, 1.68, -0.05)
 		head.material_override = _mat(Color("#8ce5ce"))
 		player.add_child(head)
-	var sword := MeshInstance3D.new()
-	var blade := BoxMesh.new()
-	blade.size = Vector3(0.12,0.9,0.18)
-	sword.mesh = blade
-	sword.position = Vector3(0.52,0.9,-0.05)
-	sword.rotation.z = -0.35
-	sword.material_override = _mat(Color("#dbe8f0"))
-	if not imported_model:
+
+		var sword := MeshInstance3D.new()
+		var blade := BoxMesh.new()
+		blade.size = Vector3(0.12, 0.9, 0.18)
+		sword.mesh = blade
+		sword.position = Vector3(0.52, 0.9, -0.05)
+		sword.rotation.z = -0.35
+		sword.material_override = _mat(Color("#dbe8f0"))
 		player.add_child(sword)
+
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.43
@@ -108,40 +110,41 @@ func _build_player() -> void:
 	collision.shape = shape
 	collision.position.y = 0.8
 	player.add_child(collision)
-	player.position = Vector3(-9,0,8)
+	player.position = Vector3(-9, 0, 8)
 	add_child(player)
 
 func _build_enemy() -> void:
 	enemy = CharacterBody3D.new()
 	enemy.name = "Dungeon Slime"
 	enemy_hp = 3
-	var imported_model := _add_glb_model(enemy, "res://assets/model_library/packs/animated-characters-survivors/zombie-a.glb", Vector3(0.9,0.9,0.9))
+	var imported_model := _add_glb_model(enemy, "res://assets/model_library/packs/animated-characters-survivors/zombie-a.glb", Vector3(0.9, 0.9, 0.9))
 	if not imported_model:
 		var body := MeshInstance3D.new()
 		var mesh := SphereMesh.new()
-	mesh.radius = 0.72
-	mesh.height = 1.25
-	body.mesh = mesh
+		mesh.radius = 0.72
+		mesh.height = 1.25
+		body.mesh = mesh
 		body.position.y = 0.63
 		body.material_override = _mat(Color("#b34b83"))
 		enemy.add_child(body)
-	if not imported_model:
+
 		var eye_mat := _mat(Color("#fff1c9"))
-		for x in [-0.23,0.23]:
-		var eye := MeshInstance3D.new()
-		var eye_mesh := SphereMesh.new()
-		eye_mesh.radius = 0.09
-		eye.mesh = eye_mesh
-			eye.position = Vector3(x,0.8,-0.57)
+		for x in [-0.23, 0.23]:
+			var eye := MeshInstance3D.new()
+			var eye_mesh := SphereMesh.new()
+			eye_mesh.radius = 0.09
+			eye.mesh = eye_mesh
+			eye.position = Vector3(x, 0.8, -0.57)
 			eye.material_override = eye_mat
 			enemy.add_child(eye)
+
 	var collision := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
 	shape.radius = 0.65
 	collision.shape = shape
 	collision.position.y = 0.65
 	enemy.add_child(collision)
-	enemy.position = Vector3(8,0,-8)
+	enemy.position = Vector3(8, 0, -8)
 	add_child(enemy)
 
 func _add_glb_model(parent: Node3D, path: String, model_scale: Vector3) -> bool:
