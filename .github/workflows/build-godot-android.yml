@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -44,12 +44,12 @@ jobs:
       - name: Import and validate project
         run: |
           mkdir -p godot/build
-          godot --headless --editor --path godot --import --quit --verbose 2>&1 | tee build/import.log
-          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" build/import.log; then exit 1; fi
+          godot --headless --editor --path godot --import --quit --verbose 2>&1 | tee godot/build/import.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot/build/import.log; then exit 1; fi
       - name: Export Android APK
         run: |
           set -o pipefail
-          godot --headless --path godot --export-debug "Android" godot/build/MirChudikov.apk --verbose 2>&1 | tee build/export.log
+          godot --headless --path godot --export-debug "Android" godot/build/MirChudikov.apk --verbose 2>&1 | tee godot/build/export.log
           test -s godot/build/MirChudikov.apk
           unzip -t godot/build/MirChudikov.apk
           echo "APK_SIZE=$(du -h godot/build/MirChudikov.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
