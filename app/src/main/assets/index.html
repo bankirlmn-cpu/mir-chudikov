@@ -48,7 +48,7 @@ const libraryItems=[
 {n:'Корабль-призрак',p:'pirate-kit/ship-ghost',t:'pirate-kit/thumbs/ship-ghost.webp'},
 {n:'Дерево',p:'nature-kit/tree-detailed',t:'nature-kit/thumbs/tree-detailed.webp'},
 {n:'Мост',p:'nature-kit/bridge-center-wood',t:'nature-kit/thumbs/bridge-center-wood.webp'},
-{n:'Башня',p:'castle-kit/tower',t:'castle-kit/thumbs/tower.webp'}
+{n:'Башня',p:'castle-kit/siege-tower',t:'castle-kit/thumbs/siege-tower.webp'}
 ];
 const assetGrid=document.getElementById('assetGrid');
 libraryItems.forEach(a=>{let el=document.createElement('div');el.className='asset';let im=document.createElement('img');im.loading='lazy';im.src='model_library/packs/'+a.t;im.alt=a.n;let b=document.createElement('b');b.textContent=a.n;el.append(im,b);el.addEventListener('click',()=>{show('📦 '+a.n+' · 3D-модель включена в игру');});assetGrid.appendChild(el);});
