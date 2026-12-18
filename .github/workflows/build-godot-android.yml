@@ -32,12 +32,26 @@ jobs:
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
           unzip -q /tmp/templates.tpz -d /tmp/templates
           cp /tmp/templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
-      - name: Export Android APK
+      - name: Configure Godot Android SDK paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "/usr/local/lib/android/sdk"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+      - name: Import and validate project
         run: |
           mkdir -p build
-          godot --headless --path godot --editor --quit
-          godot --headless --path godot --export-debug "Android" build/MirChudikov.apk
+          godot --headless --editor --path godot --import --quit --verbose 2>&1 | tee build/import.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" build/import.log; then exit 1; fi
+      - name: Export Android APK
+        run: |
+          set -o pipefail
+          godot --headless --path godot --export-debug "Android" build/MirChudikov.apk --verbose 2>&1 | tee build/export.log
           test -s build/MirChudikov.apk
+          unzip -t build/MirChudikov.apk
           echo "APK_SIZE=$(du -h build/MirChudikov.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
