@@ -49,7 +49,7 @@ jobs:
       - name: Export Android APK
         run: |
           set -o pipefail
-          godot --headless --path godot --export-debug "Android" godot/build/MirChudikov.apk --verbose 2>&1 | tee godot/build/export.log
+          godot --headless --path godot --export-debug "Android" build/MirChudikov.apk --verbose 2>&1 | tee godot/build/export.log
           test -s godot/build/MirChudikov.apk
           unzip -t godot/build/MirChudikov.apk
           echo "APK_SIZE=$(du -h godot/build/MirChudikov.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
