@@ -15,32 +15,11 @@ jobs:
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/Hidencod/tge-assets.git /tmp/tge-assets
           cd /tmp/tge-assets
-          git sparse-checkout set \\
-            packs/animated-characters-protagonists \\
-            packs/animated-characters-retro \\
-            packs/animated-characters-survivors \\
-            packs/blaster-kit \\
-            packs/blocky-characters \\
-            packs/castle-kit \\
-            packs/cube-pets \\
-            packs/fantasy-town-kit \\
-            packs/graveyard-kit \\
-            packs/hexagon-kit \\
-            packs/mini-characters \\
-            packs/mini-dungeon \\
-            packs/mini-forest \\
-            packs/modular-cave-kit \\
-            packs/modular-dungeon-kit \\
-            packs/nature-kit \\
-            packs/pirate-kit \\
-            packs/platformer-kit \\
-            packs/retro-fantasy-kit \\
-            packs/survival-kit \\
-            packs/tower-defense-kit
+          git sparse-checkout set packs/animated-characters-protagonists packs/animated-characters-retro packs/animated-characters-survivors packs/blaster-kit packs/blocky-characters packs/castle-kit packs/cube-pets packs/fantasy-town-kit packs/graveyard-kit packs/hexagon-kit packs/mini-characters packs/mini-dungeon packs/mini-forest packs/modular-cave-kit packs/modular-dungeon-kit packs/nature-kit packs/pirate-kit packs/platformer-kit packs/retro-fantasy-kit packs/survival-kit packs/tower-defense-kit
           mkdir -p "$GITHUB_WORKSPACE/godot/assets/model_library/packs"
           cp -R packs/* "$GITHUB_WORKSPACE/godot/assets/model_library/packs/"
           cp LICENSE "$GITHUB_WORKSPACE/godot/assets/model_library/LICENSE"
-          printf '%s\\n' \\
+          printf '%s\n' \\
             'Kenney CC0 1.0 assets via https://github.com/Hidencod/tge-assets' \\
             'Included packs: animated characters, castle, fantasy town, graveyard, modular cave/dungeon, nature, pirate, platformer, retro fantasy, survival, tower defense, pets and props.' \\
             'Excluded: city-kit-commercial.' \\
