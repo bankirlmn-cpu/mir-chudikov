@@ -203,23 +203,36 @@ func _spawn_enemy(kind: String, pos: Vector3) -> void:
 		radius = 0.9
 		health = 125
 		speed = 1.55
-	var body := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = radius
-	mesh.height = radius*2.0
-	body.mesh = mesh
-	body.position.y = radius
-	body.material_override = _material(color,0.05)
-	e.add_child(body)
-	var eyes := _material(Color("#ffe8a6"),0.1)
-	for side in [-1,1]:
-		var eye := MeshInstance3D.new()
-		var eye_mesh := SphereMesh.new()
-		eye_mesh.radius = 0.095 if kind != "brute" else 0.14
-		eye.mesh = eye_mesh
-		eye.position = Vector3(float(side)*radius*0.36,radius*1.1,-radius*0.82)
-		eye.material_override = eyes
-		e.add_child(eye)
+	var model_path := "res://assets/model_library/packs/animated-characters-survivors/zombie-a.glb"
+	var model_loaded := false
+	if ResourceLoader.exists(model_path):
+		var model_pack := load(model_path) as PackedScene
+		if model_pack:
+			var enemy_model := model_pack.instantiate() as Node3D
+			if enemy_model:
+				enemy_model.name = "AnimatedEnemyModel"
+				enemy_model.scale = Vector3.ONE * (1.05 if kind == "brute" else 0.82)
+				enemy_model.rotation_degrees.y = 180.0
+				e.add_child(enemy_model)
+				model_loaded = true
+	if not model_loaded:
+		var body := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = radius
+		mesh.height = radius*2.0
+		body.mesh = mesh
+		body.position.y = radius
+		body.material_override = _material(color,0.05)
+		e.add_child(body)
+		var eyes := _material(Color("#ffe8a6"),0.1)
+		for side in [-1,1]:
+			var eye := MeshInstance3D.new()
+			var eye_mesh := SphereMesh.new()
+			eye_mesh.radius = 0.095 if kind != "brute" else 0.14
+			eye.mesh = eye_mesh
+			eye.position = Vector3(float(side)*radius*0.36,radius*1.1,-radius*0.82)
+			eye.material_override = eyes
+			e.add_child(eye)
 	var collision := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
 	shape.radius = radius*0.9
