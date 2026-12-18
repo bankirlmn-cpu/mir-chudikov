@@ -1,72 +1,54 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17132d"><title>Мир чудиков — 3D приключение</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100d25"><title>Мир чудиков — 3D приключение</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17132d;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}#game{position:relative;width:100%;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}.hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.pill{background:#171329dd;border:1px solid #ffffff44;border-radius:15px;padding:8px 13px;font-size:clamp(12px,2vw,17px);font-weight:900}.mission{position:absolute;top:62px;left:12px;max-width:260px;background:#171329dd;border:1px solid #ffffff33;border-radius:12px;padding:8px 12px;font-size:12px}.bar{height:5px;background:#ffffff25;border-radius:9px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#ffe17a}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(130deg,#100d20dd,#251b42cc);padding:16px}.panel{background:linear-gradient(145deg,#30244f,#19152f);border:1px solid #ffffff38;border-radius:22px;padding:clamp(16px,3vw,28px);text-align:center;max-width:500px;box-shadow:0 20px 70px #0009}.logo{font-size:clamp(28px,5vw,46px);font-weight:1000;color:#ffe18a;text-shadow:0 3px 0 #9d633f}.sub{color:#9df2dc;font-weight:900;letter-spacing:3px;font-size:11px}.btn{border:0;border-radius:14px;padding:13px 26px;background:linear-gradient(135deg,#9bf4d5,#58cdb5);color:#163d3b;font-size:17px;font-weight:950;min-width:170px}.hint{font-size:13px;color:#d9d0f0;line-height:1.5}.controls{position:absolute;bottom:15px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.pad{width:clamp(92px,17vh,132px);height:clamp(92px,17vh,132px);border:2px solid #ffffff88;border-radius:50%;background:#ffffff22;position:relative;pointer-events:auto}.stick{position:absolute;width:40%;height:40%;border-radius:50%;background:linear-gradient(145deg,#fff,#b9c9e8);left:30%;top:30%;box-shadow:0 3px 12px #0006}.dash{width:clamp(64px,12vh,86px);height:clamp(64px,12vh,86px);border-radius:50%;border:2px solid #ffffff99;background:linear-gradient(145deg,#ff9ac6,#e64e9b);font-size:30px;pointer-events:auto}.hidden{display:none!important}.small{font-size:11px;color:#b9afd5;margin-top:9px}
-</style></head><body><div id="game">
-<div class="hud"><div class="pill">⚙️ <span id="score">0</span>/6</div><div class="pill" id="hp">💗 💗 💗</div><div class="pill">🏭 ФАБРИКА 3D</div></div>
-<div class="mission"><span id="missionText">Собери 6 шестерёнок и найди лифт</span><div class="bar"><i id="progress"></i></div></div>
-<div class="controls hidden" id="controls"><div class="pad" id="pad"><div class="stick" id="stick"></div></div><button class="dash" id="dash">⚡</button></div>
-<div class="overlay" id="start"><div class="panel"><div class="sub">3D ПРИКЛЮЧЕНИЕ</div><div class="logo">МИР ЧУДИКОВ</div><h2>Тайна фабрики чудес</h2><p class="hint">Мико заблудился на старой фабрике. Собери золотые шестерёнки, избегай Плюша и открой лифт.</p><button class="btn" id="play">ИГРАТЬ</button><div class="small">Поворот камеры следует за Мико · Джойстик слева · Рывок справа</div></div></div>
-<div class="overlay hidden" id="end"><div class="panel"><div class="logo" id="endTitle">ПОБЕДА!</div><p class="hint" id="endText"></p><button class="btn" id="again">ИГРАТЬ СНОВА</button></div></div>
-<div class="overlay hidden" id="error"><div class="panel"><div class="logo">Не удалось запустить 3D</div><p class="hint" id="errorText">Перезапусти приложение.</p></div></div>
-</div>
-<script src="three.min.js"></script>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100d25;font-family:system-ui,Arial;color:#fff;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 5px #17102d}#brand{font-weight:900;font-size:clamp(16px,3vw,25px);letter-spacing:.5px}#sub{font-size:12px;color:#d9d3ff}#count{background:#251d49dd;border:1px solid #8271d8;border-radius:16px;padding:10px 14px;font-weight:800}#message{position:fixed;top:17%;left:50%;transform:translateX(-50%);background:#20183fe8;border:1px solid #9a88ff;border-radius:18px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:85vw}#joy{position:fixed;left:22px;bottom:22px;width:132px;height:132px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff55;touch-action:none}#nub{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:#c9b9ffcc;border:2px solid #fff;box-shadow:0 4px 14px #0006}#dash{position:fixed;right:24px;bottom:32px;width:82px;height:82px;border-radius:50%;border:2px solid #ffe6a3;background:#ffb83dcc;color:#28163b;font-weight:900;font-size:13px;touch-action:none}#hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;color:#e5ddff99;white-space:nowrap;pointer-events:none}@media(pointer:fine){#joy,#dash{opacity:.72}}
+</style></head><body>
+<canvas id="game"></canvas><div id="hud"><div><div id="brand">✨ МИР ЧУДИКОВ</div><div id="sub">Приключение Мико · Забытый сад</div></div><div id="count">⚙ 0 / 8</div></div><div id="message">Найди все шестерёнки!</div>
+<div id="joy"><div id="nub"></div></div><button id="dash">РЫВОК ⚡</button><div id="hint">Двигай джойстик · Собери 8 шестерёнок · Не попадись Плюшу</div>
 <script>
 (()=>{'use strict';
-const byId=id=>document.getElementById(id);
-if(!window.THREE){byId('error').classList.remove('hidden');byId('errorText').textContent='Не загрузился встроенный 3D-движок. Переустанови последнюю сборку.';return;}
-let scene,camera,renderer,clock,player,monster,worldGroup,gears=[],walls=[],particles=[],score=0,hp=3,active=false,dashTime=0,elapsed=0,joy={x:0,y:0},lastHit=0,camYaw=0;
-const colliders=[];
-const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const mats={floor:mat(0x333451),tile1:mat(0x41415f),tile2:mat(0x393952),wall:mat(0x555674),trim:mat(0x9b91bd),mint:mat(0x56d7bd),cream:mat(0xc8ffe9),gold:mat(0xffc94f,.3,.65),purple:mat(0x9b70d8),lilac:mat(0xd8bdff),dark:mat(0x29233f),pink:mat(0xf28bbd),blue:mat(0x637baf),machine:mat(0x65749b,.45,.25)};
-function box(parent,x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function sphere(parent,x,y,z,r,material,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
-function makeCharacter(isMonster){const g=new THREE.Group();const bodyMat=isMonster?mats.purple:mats.mint,faceMat=isMonster?mats.lilac:mats.cream;
-sphere(g,0,.72,0,isMonster?.58:.48,bodyMat,1,.95,.8);sphere(g,0,1.05,.29,isMonster?.43:.37,faceMat,1,.85,.58);
-const eyeMat=mat(0x28213c,.35);sphere(g,-.15,1.08,.72,.055,eyeMat);sphere(g,.15,1.08,.72,.055,eyeMat);
-sphere(g,-.16,.22,.04,.18,isMonster?mats.purple:mats.blue,1,.8,1);sphere(g,.16,.22,.04,.18,isMonster?mats.purple:mats.blue,1,.8,1);
-if(isMonster){sphere(g,-.4,1.38,0,.19,mats.pink,.7,1,.6);sphere(g,.4,1.38,0,.19,mats.pink,.7,1,.6)}else{const petal=mat(0xffd36b);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;sphere(g,Math.cos(a)*.18,1.55+Math.sin(a)*.08,Math.sin(a)*.18,.13,petal,.8,1,.8)}}
-g.userData.walk=0;return g}
-function buildWorld(){scene=new THREE.Scene();scene.background=new THREE.Color(0x17172d);scene.fog=new THREE.Fog(0x17172d,18,42);
-camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,100);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;byId('game').insertBefore(renderer.domElement,byId('game').firstChild);
-scene.add(new THREE.HemisphereLight(0xb9c9ff,0x34243c,2));const key=new THREE.DirectionalLight(0xffe6bd,3);key.position.set(-7,13,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-18;key.shadow.camera.right=18;key.shadow.camera.top=18;key.shadow.camera.bottom=-18;scene.add(key);
-worldGroup=new THREE.Group();scene.add(worldGroup);
-box(worldGroup,0,-.35,0,36,.6,28,mats.floor);
-for(let x=-17;x<18;x+=2)for(let z=-13;z<14;z+=2)box(worldGroup,x,-.035,z,1.94,.035,1.94,((x+z)%4===0)?mats.tile1:mats.tile2);
-const addWall=(x,z,w,d)=>{box(worldGroup,x,1.1,z,w,2.2,d,mats.wall);colliders.push({x,z,w,d})};
-addWall(0,-13.8,36,.5);addWall(0,13.8,36,.5);addWall(-18,0,.5,28);addWall(18,0,.5,28);
-addWall(-8,-7, .5,9);addWall(-2,-9,10,.5);addWall(7,-6,.5,8);addWall(12,1,8,.5);addWall(-9,6,9,.5);addWall(1,8,11,.5);
-for(let i=0;i<12;i++){const x=-14+(i%4)*8,z=-10+Math.floor(i/4)*9;const m=box(worldGroup,x,.7,z,1.7,1.4,1.5,mats.machine);box(worldGroup,x,.9,z+.79,.8,.55,.08,i%2?mats.mint:mats.gold);const gear=new THREE.Mesh(new THREE.TorusGeometry(.24,.07,8,16),mats.gold);gear.position.set(x,.85,z+.86);worldGroup.add(gear)}
-// Elevator landmark
-box(worldGroup,15,.8,-10,2.4,1.6,2.4,mats.purple);box(worldGroup,15,1.65,-10,2.1,.12,2.1,mats.gold);
-const label=box(worldGroup,15,2.2,-10,1.2,.35,.08,mats.cream);
-for(let i=0;i<8;i++){const l=new THREE.PointLight(0xffd78a,12,5);l.position.set(-14+i*4,2.5,0);scene.add(l)}
-player=makeCharacter(false);player.position.set(-14,0,9);scene.add(player);monster=makeCharacter(true);monster.position.set(13,0,9);scene.add(monster);
-const positions=[[-14,0,2],[-8,0,-3],[-1,0,-11],[5,0,4],[12,0,7],[15,0,-7]];
-gears=positions.map((p,i)=>{const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.13,10,24),mats.gold);ring.rotation.x=Math.PI/2;g.add(ring);const core=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.12,16),mats.gold);core.rotation.x=Math.PI/2;g.add(core);g.position.set(...p);g.position.y=.9;scene.add(g);g.userData.phase=i;return g});
-clock=new THREE.Clock();onResize();animate()}
-function onResize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))}
-function blocked(x,z,r=.48){return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)}
-function moveEntity(obj,dx,dz){let nx=obj.position.x+dx,nz=obj.position.z+dz;if(Math.abs(nx)<17&& !blocked(nx,obj.position.z))obj.position.x=nx;if(Math.abs(nz)<13&& !blocked(obj.position.x,nz))obj.position.z=nz}
-function setMessage(t){byId('missionText').textContent=t}
-function update(dt){if(!active)return;elapsed+=dt;const len=Math.hypot(joy.x,joy.y);if(len>.08){const speed=dashTime>0?9.5:4.2;const dx=joy.x/len,dz=joy.y/len;moveEntity(player,dx*speed*dt,dz*speed*dt);player.rotation.y=Math.atan2(dx,dz);player.userData.walk+=dt*12;player.position.y=Math.abs(Math.sin(player.userData.walk))*0.07}
-if(dashTime>0)dashTime=Math.max(0,dashTime-dt);
-const dx=player.position.x-monster.position.x,dz=player.position.z-monster.position.z,dist=Math.hypot(dx,dz);
-if(dist<13){moveEntity(monster,dx/(dist||1)*2.25*dt,dz/(dist||1)*2.25*dt);monster.rotation.y=Math.atan2(dx,dz)}
-if(dist<1.05&&elapsed-lastHit>1.3){lastHit=elapsed;hp--;byId('hp').textContent='💗 '.repeat(Math.max(0,hp))||'—';monster.position.set(13,0,9);player.position.x-=.8;setMessage('Плюш догнал тебя! Берегись!');if(hp<=0)finish(false)}
-gears.forEach((g)=>{if(!g.visible)return;g.rotation.y+=dt*1.8;g.position.y=.9+Math.sin(elapsed*2+g.userData.phase)*.13;if(g.position.distanceTo(player.position)<1.2){g.visible=false;score++;byId('score').textContent=score;byId('progress').style.width=(score/6*100)+'%';setMessage(score===6?'Все шестерёнки найдены! Доберись до лифта!':'Шестерёнка найдена! Так держать, Мико!') }});
-if(score===6&&Math.hypot(player.position.x-15,player.position.z+10)<2)finish(true);
-const desired=new THREE.Vector3(player.position.x,player.position.y+4.1,player.position.z+7.5);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1,player.position.z);
+const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+const msg=document.getElementById('message'),counter=document.getElementById('count');
+if(!gl){msg.textContent='На этом устройстве не удалось включить 3D-графику';msg.style.opacity=1;return;}
+const vs=`attribute vec3 p; attribute vec3 n; uniform mat4 mvp; uniform mat4 model; varying vec3 normal; varying vec3 world; void main(){vec4 w=model*vec4(p,1.);world=w.xyz;normal=mat3(model)*n;gl_Position=mvp*vec4(p,1.);}`;
+const fs=`precision mediump float; uniform vec3 color; uniform vec3 light; varying vec3 normal; varying vec3 world; void main(){float d=max(dot(normalize(normal),normalize(light)),0.);float shade=.48+.52*d;float fog=smoothstep(18.,38.,length(world.xz));vec3 c=color*shade;gl_FragColor=vec4(mix(c,vec3(.12,.09,.25),fog),1.);}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('shader link');gl.useProgram(prog);
+const loc={p:gl.getAttribLocation(prog,'p'),n:gl.getAttribLocation(prog,'n'),mvp:gl.getUniformLocation(prog,'mvp'),model:gl.getUniformLocation(prog,'model'),color:gl.getUniformLocation(prog,'color'),light:gl.getUniformLocation(prog,'light')};
+function mesh(v,ind){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ind),gl.STATIC_DRAW);return {b,ib,count:ind.length};}
+function sphere(){let v=[],idx=[],lat=12,lon=16;for(let y=0;y<=lat;y++){let a=y*Math.PI/lat;for(let x=0;x<=lon;x++){let b=x*2*Math.PI/lon,nx=Math.sin(a)*Math.cos(b),ny=Math.cos(a),nz=Math.sin(a)*Math.sin(b);v.push(nx,ny,nz,nx,ny,nz);}}for(let y=0;y<lat;y++)for(let x=0;x<lon;x++){let i=y*(lon+1)+x;idx.push(i,i+lon+1,i+1,i+1,i+lon+1,i+lon+2);}return mesh(v,idx);}
+function cube(){let v=[],idx=[],faces=[[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]],[[1,0,0],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]]],[[-1,0,0],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]],[[0,1,0],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]]],[[0,-1,0],[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]]];faces.forEach(f=>{let k=v.length/6;f[1].forEach(q=>v.push(...q,...f[0]));idx.push(k,k+1,k+2,k,k+2,k+3);});return mesh(v,idx);}
+const S=sphere(),C=cube();
+function mat(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+function mul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+function trans(x,y,z,sx=1,sy=1,sz=1){let m=mat();m[0]=sx;m[5]=sy;m[10]=sz;m[12]=x;m[13]=y;m[14]=z;return m;}
+function rotY(a){let m=mat(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m;}
+function perspective(fov,aspect,n,f){let t=1/Math.tan(fov/2),o=new Float32Array(16);o[0]=t/aspect;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;}
+function look(eye,at){let z=norm(sub(eye,at)),x=norm(cross([0,1,0],z)),y=cross(z,x),m=mat();m[0]=x[0];m[1]=y[0];m[2]=z[0];m[4]=x[1];m[5]=y[1];m[6]=z[1];m[8]=x[2];m[9]=y[2];m[10]=z[2];m[12]=-dot(x,eye);m[13]=-dot(y,eye);m[14]=-dot(z,eye);return m;}
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+function draw(mesh,model,vp,color){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mul(vp,model));gl.uniform3fv(loc.color,color);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0);}
+let player={x:0,z:5,dir:0},monster={x:-5,z:-5},items=[];for(let i=0;i<8;i++){let a=i*2.399,r=4+(i%3)*2;items.push({x:Math.cos(a)*r,z:Math.sin(a)*r+1,got:false,phase:i});}
+let trees=[];for(let i=0;i<34;i++){let a=i*2.4,r=10+(i%5)*1.5;trees.push([Math.cos(a)*r,Math.sin(a)*r]);}
+let stick={x:0,y:0,active:false,id:null},last=0,collected=0,dash=0,win=false,started=0;
+function resize(){let d=Math.min(devicePixelRatio||1,2),w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}}addEventListener('resize',resize);resize();
+function show(t){msg.textContent=t;msg.style.opacity=1;clearTimeout(show.timer);show.timer=setTimeout(()=>msg.style.opacity=0,1800);}
+const joy=document.getElementById('joy'),nub=document.getElementById('nub');
+function setStick(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy),k=Math.min(1,l/48);stick.x=l?dx/l*k:0;stick.y=l?dy/l*k:0;nub.style.transform='translate('+stick.x*39+'px,'+stick.y*39+'px)';}
+joy.addEventListener('pointerdown',e=>{stick.active=true;stick.id=e.pointerId;joy.setPointerCapture(e.pointerId);setStick(e);});joy.addEventListener('pointermove',e=>{if(stick.active&&e.pointerId===stick.id)setStick(e);});function release(){stick.active=false;stick.x=stick.y=0;nub.style.transform='translate(0,0)';}joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);
+document.getElementById('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash=.38;});
+function frame(ts){requestAnimationFrame(frame);let dt=Math.min((ts-last)/1000||0,.04);last=ts;resize();if(!win){let speed=dash>0?10:4.4;if(dash>0)dash-=dt;let dx=stick.x,dz=stick.y;if(Math.abs(dx)+Math.abs(dz)>.08){let ca=Math.cos(player.dir),sa=Math.sin(player.dir);player.x+=(dx*ca+dz*sa)*speed*dt;player.z+=(-dx*sa+dz*ca)*speed*dt;}player.x=Math.max(-13,Math.min(13,player.x));player.z=Math.max(-13,Math.min(13,player.z));let ang=Math.atan2(player.x-monster.x,player.z-monster.z);monster.x+=Math.sin(ang)*1.1*dt;monster.z+=Math.cos(ang)*1.1*dt;
+for(let it of items)if(!it.got&&Math.hypot(player.x-it.x,player.z-it.z)<1.05){it.got=true;collected++;counter.textContent='⚙ '+collected+' / 8';show('✨ Шестерёнка найдена!');if(collected===8){win=true;show('🏆 Ты собрал всё! Найди выход в сияющем портале.');}}
+if(Math.hypot(player.x-monster.x,player.z-monster.z)<1.0){player.x=0;player.z=5;monster.x=-5;monster.z=-5;show('Плюш поймал тебя! Попробуй ещё раз.');}
 }
-function finish(win){active=false;byId('controls').classList.add('hidden');byId('endTitle').textContent=win?'ТЫ СПАС ФАБРИКУ!':'ПЛЮШ ТЕБЯ ПОЙМАЛ';byId('endText').textContent=win?'Фабрика снова ожила! Мико стал героем.':'Попробуй ещё раз: собирай шестерёнки и не подпускай Плюша.';byId('end').classList.remove('hidden')}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);gears.forEach(g=>{if(g.visible)g.rotation.z+=dt*.7});renderer.render(scene,camera)}
-function reset(){score=0;hp=3;elapsed=0;lastHit=-5;dashTime=0;player.position.set(-14,0,9);monster.position.set(13,0,9);gears.forEach(g=>g.visible=true);byId('score').textContent='0';byId('hp').textContent='💗 💗 💗';byId('progress').style.width='0%';setMessage('Собери 6 шестерёнок и найди лифт');active=true;clock.getDelta()}
-function finishSafeBuild(){try{buildWorld()}catch(e){byId('error').classList.remove('hidden');byId('errorText').textContent='Ошибка 3D: '+(e&&e.message?e.message:'неизвестная ошибка')}}
-const pad=byId('pad'),stick=byId('stick');let pid=null;function at(e){const r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=Math.min(r.width*.34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy={x:Math.cos(a)*m/(r.width*.34),y:Math.sin(a)*m/(r.width*.34)};stick.style.transform='translate('+joy.x*38+'px,'+joy.y*38+'px)'}function release(){pid=null;joy={x:0,y:0};stick.style.transform='translate(0,0)'}
-pad.addEventListener('pointerdown',e=>{pid=e.pointerId;pad.setPointerCapture(pid);at(e)});pad.addEventListener('pointermove',e=>{if(pid===e.pointerId)at(e)});pad.addEventListener('pointerup',release);pad.addEventListener('pointercancel',release);
-byId('dash').addEventListener('pointerdown',e=>{e.preventDefault();if(active)dashTime=.55});
-byId('play').onclick=()=>{byId('start').classList.add('hidden');byId('controls').classList.remove('hidden');reset()};
-byId('again').onclick=()=>{byId('end').classList.add('hidden');byId('controls').classList.remove('hidden');reset()};
-addEventListener('resize',onResize);finishSafeBuild();
-})();
-</script></body></html>
+gl.enable(gl.DEPTH_TEST);gl.clearColor(.09,.07,.19,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+let eye=[player.x,4.0,player.z+7.5],at=[player.x,1,player.z-1.0],vp=mul(perspective(1.0,canvas.width/canvas.height,.1,80),look(eye,at));
+draw(C,trans(0,-.45,0,30,.35,30),vp,[.23,.20,.36]);
+for(let x=-14;x<=14;x+=2)for(let z=-14;z<=14;z+=2)draw(C,trans(x,-.25,z,.025,.02,.025),vp,[.45,.38,.63]);
+for(let [x,z] of trees){draw(C,trans(x,.5,z,.28,1.2,.28),vp,[.31,.17,.13]);draw(S,trans(x,2,z,1.05,1.35,1.05),vp,[.18,.56,.40]);draw(S,trans(x-.35,2.4,z+.2,.32,.32,.32),vp,[.75,.48,.86]);}
+for(let it of items)if(!it.got){let bob=Math.sin(ts/330+it.phase)*.18;draw(S,mul(trans(it.x,.65+bob,it.z,.27,.27,.27),rotY(ts/550)),vp,[1,.72,.18]);draw(C,trans(it.x,.65+bob,it.z,.42,.045,.09),vp,[1,.88,.45]);}
+let bob=Math.sin(ts/170)*.07;draw(S,trans(player.x,.65+bob,player.z,.48,.66,.42),vp,[.49,.72,1]);draw(S,trans(player.x,.35,player.z,.34,.28,.34),vp,[.28,.43,.84]);draw(S,trans(player.x,.98+bob,player.z-.06,.43,.4,.4),vp,[.62,.82,1]);draw(S,trans(player.x-.16,1.03+bob,player.z-.4,.07,.09,.05),vp,[.06,.08,.2]);draw(S,trans(player.x+.16,1.03+bob,player.z-.4,.07,.09,.05),vp,[.06,.08,.2]);
+draw(S,trans(monster.x,.7,monster.z,.68,.72,.62),vp,[.76,.30,.67]);draw(S,trans(monster.x,.98,monster.z-.45,.47,.42,.35),vp,[.88,.42,.76]);draw(S,trans(monster.x-.17,1.02,monster.z-.75,.08,.1,.05),vp,[1,.92,.72]);draw(S,trans(monster.x+.17,1.02,monster.z-.75,.08,.1,.05),vp,[1,.92,.72]);
+if(win){draw(S,trans(0,1,-12,1.3,1.8,.35),vp,[.5,.9,1]);}
+}
+show('Добро пожаловать в Забытый сад! Собери 8 шестерёнок.');requestAnimationFrame(frame);
+})();</script></body></html>
