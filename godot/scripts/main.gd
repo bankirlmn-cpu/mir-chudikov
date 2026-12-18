@@ -307,10 +307,10 @@ func _update_enemies(delta: float) -> void:
 			var damage := 9 if kind == "grunt" else (17 if kind == "brute" else 7)
 			hp = maxi(0,hp-damage)
 			hurt_timer = 0.75
+			e.set_meta("attack_cd", 1.25 if kind == "grunt" else 1.7)
 			_show_message("Получен урон −%d" % damage,0.7)
 			if hp <= 0:
 				_finish(false)
-		e.set_meta("attack_cd",float(e.get_meta("attack_cd")) if kind != "ranged" else float(e.get_meta("attack_cd")))
 
 func _enemy_move(e: CharacterBody3D, direction: Vector3, _delta: float) -> void:
 	if direction.length() < 0.01:
