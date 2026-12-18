@@ -9,15 +9,54 @@
 .panel h1{font-size:clamp(28px,7vw,42px);margin:0 0 8px}.panel p{color:#e2d9ff;line-height:1.5}
 #start{border:0;border-radius:16px;background:linear-gradient(90deg,#ffce72,#ff9e59);padding:15px 28px;color:#28163b;font-weight:1000;font-size:17px}
 #screen.hidden{display:none}
+#collection{position:fixed;inset:0;z-index:8;background:#100d25f2;display:none;align-items:center;justify-content:center;padding:16px}
+#collection.open{display:flex}
+#collection .shelf{width:min(980px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#292052,#15112d);border:1px solid #aa99ff;border-radius:22px;padding:18px;box-shadow:0 20px 70px #000b}
+#collection h2{margin:0 0 5px;font-size:24px}
+#collection .subline{color:#c9bdf5;font-size:12px;margin-bottom:12px}
+#collection .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+#collection .asset{border:1px solid #65568f;background:#211a40;border-radius:14px;padding:8px;color:#fff;text-align:center;min-height:120px}
+#collection .asset img{width:100%;height:78px;object-fit:contain;background:radial-gradient(circle,#51447b,#17132e);border-radius:9px}
+#collection .asset b{display:block;font-size:11px;margin-top:6px}
+#collection .close{float:right;border:1px solid #b7aaff;background:#392c62;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800}
+#collection .actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+#collection .note{font-size:11px;color:#c5b9ef}
 @media(pointer:fine){#joy,#dash{opacity:.72}}
 </style></head><body>
 <canvas id="game"></canvas><div id="hud"><div><div id="brand">✨ МИР ЧУДИКОВ</div><div id="sub">Приключение Мико · Забытый сад</div></div><div id="stats"><div id="best">🏅 рекорд: --:--</div><div id="lives">❤️❤️❤️</div><div id="timer">⏱ 00:00</div><div id="count">⚙ 0 / 8</div></div></div><div id="message">Найди все шестерёнки!</div>
 <div id="joy"><div id="nub"></div></div><button id="dash">РЫВОК ⚡</button>
 <div id="topBtns"><button class="smallBtn" id="pause">Ⅱ</button><button class="smallBtn" id="sound">ЗВУК: ВКЛ</button></div>
 <div id="hint">Джойстик / WASD · Собери 8 шестерёнок · Избегай Плюша</div><div id="quest">🎯 Задание: 8 шестерёнок</div><canvas id="radar" width="224" height="224"></canvas><div id="toast"></div>
-<div id="screen"><div class="panel"><h1>✨ Мир чудиков</h1><p>Помоги Мико выбраться из Забытого сада! Собери 8 волшебных шестерёнок, уворачивайся от Плюша и открой портал.</p><p>🕹️ Джойстик — движение<br>⚡ Рывок — быстрое ускорение</p><button id="start">НАЧАТЬ ПРИКЛЮЧЕНИЕ</button></div></div>
+<div id="screen"><div class="panel"><h1>✨ Мир чудиков</h1><p>Помоги Мико выбраться из Забытого сада! Собери 8 волшебных шестерёнок, уворачивайся от Плюша и открой портал.</p><p>🕹️ Джойстик — движение<br>⚡ Рывок — быстрое ускорение</p><button id="start">НАЧАТЬ ПРИКЛЮЧЕНИЕ</button><p><button class="smallBtn" id="openCollection">📚 КОЛЛЕКЦИЯ ЧУДИКОВ И МОДЕЛЕЙ</button></p></div></div><div id="collection"><div class="shelf"><button class="close" id="closeCollection">ЗАКРЫТЬ ✕</button><h2>📚 Коллекция чудиков</h2><div class="subline">3D-модели, питомцы и предметы из игровых наборов CC0 · можно использовать в проекте</div><div class="grid" id="assetGrid"></div><div class="actions"><div class="note">В сборку включена библиотека 3D-моделей и текстур для будущих миров.</div><button class="smallBtn" id="backToGame">НАЗАД</button></div></div></div>
 <script>
 (()=>{'use strict';
+const libraryItems=[
+{n:'Мико — герой',p:'platformer-kit/character-oopi',t:'platformer-kit/thumbs/character-oopi.webp'},
+{n:'Ооди — друг',p:'platformer-kit/character-oodi',t:'platformer-kit/thumbs/character-oodi.webp'},
+{n:'Ооли — друг',p:'platformer-kit/character-ooli',t:'platformer-kit/thumbs/character-ooli.webp'},
+{n:'Оози — друг',p:'platformer-kit/character-oozi',t:'platformer-kit/thumbs/character-oozi.webp'},
+{n:'Призрак',p:'graveyard-kit/character-ghost',t:'graveyard-kit/thumbs/character-ghost.webp'},
+{n:'Хранитель',p:'graveyard-kit/character-keeper',t:'graveyard-kit/thumbs/character-keeper.webp'},
+{n:'Скелет',p:'graveyard-kit/character-skeleton',t:'graveyard-kit/thumbs/character-skeleton.webp'},
+{n:'Вампир',p:'graveyard-kit/character-vampire',t:'graveyard-kit/thumbs/character-vampire.webp'},
+{n:'Зомби',p:'graveyard-kit/character-zombie',t:'graveyard-kit/thumbs/character-zombie.webp'},
+{n:'Кролик',p:'cube-pets/animal-bunny',t:'cube-pets/thumbs/animal-bunny.webp'},
+{n:'Кот',p:'cube-pets/animal-cat',t:'cube-pets/thumbs/animal-cat.webp'},
+{n:'Пчёлка',p:'cube-pets/animal-bee',t:'cube-pets/thumbs/animal-bee.webp'},
+{n:'Обезьянка',p:'cube-pets/animal-monkey',t:'cube-pets/thumbs/animal-monkey.webp'},
+{n:'Пиратский корабль',p:'pirate-kit/ship-pirate-large',t:'pirate-kit/thumbs/ship-pirate-large.webp'},
+{n:'Корабль-призрак',p:'pirate-kit/ship-ghost',t:'pirate-kit/thumbs/ship-ghost.webp'},
+{n:'Дерево',p:'nature-kit/tree-detailed',t:'nature-kit/thumbs/tree-detailed.webp'},
+{n:'Мост',p:'nature-kit/bridge-center-wood',t:'nature-kit/thumbs/bridge-center-wood.webp'},
+{n:'Башня',p:'castle-kit/tower',t:'castle-kit/thumbs/tower.webp'}
+];
+const assetGrid=document.getElementById('assetGrid');
+libraryItems.forEach(a=>{let el=document.createElement('div');el.className='asset';let im=document.createElement('img');im.loading='lazy';im.src='model_library/packs/'+a.t;im.alt=a.n;let b=document.createElement('b');b.textContent=a.n;el.append(im,b);el.addEventListener('click',()=>{show('📦 '+a.n+' · 3D-модель включена в игру');});assetGrid.appendChild(el);});
+const collection=document.getElementById('collection');
+document.getElementById('openCollection').addEventListener('click',()=>collection.classList.add('open'));
+function closeShelf(){collection.classList.remove('open');}
+document.getElementById('closeCollection').addEventListener('click',closeShelf);
+document.getElementById('backToGame').addEventListener('click',closeShelf);
 const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
 const msg=document.getElementById('message'),counter=document.getElementById('count'),lifeHud=document.getElementById('lives'),timerHud=document.getElementById('timer'),bestHud=document.getElementById('best');
 if(!gl){msg.textContent='На этом устройстве не удалось включить 3D-графику';msg.style.opacity=1;return;}
