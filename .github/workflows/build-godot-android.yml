@@ -43,18 +43,18 @@ jobs:
           EOF
       - name: Import and validate project
         run: |
-          mkdir -p build
+          mkdir -p godot/build
           godot --headless --editor --path godot --import --quit --verbose 2>&1 | tee build/import.log
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:" build/import.log; then exit 1; fi
       - name: Export Android APK
         run: |
           set -o pipefail
-          godot --headless --path godot --export-debug "Android" build/MirChudikov.apk --verbose 2>&1 | tee build/export.log
-          test -s build/MirChudikov.apk
-          unzip -t build/MirChudikov.apk
-          echo "APK_SIZE=$(du -h build/MirChudikov.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          godot --headless --path godot --export-debug "Android" godot/build/MirChudikov.apk --verbose 2>&1 | tee build/export.log
+          test -s godot/build/MirChudikov.apk
+          unzip -t godot/build/MirChudikov.apk
+          echo "APK_SIZE=$(du -h godot/build/MirChudikov.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: mir-chudikov-godot-android-apk
-          path: build/MirChudikov.apk
+          path: godot/build/MirChudikov.apk
           if-no-files-found: error
