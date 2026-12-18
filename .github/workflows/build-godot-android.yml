@@ -19,11 +19,11 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/godot/assets/model_library/packs"
           cp -R packs/* "$GITHUB_WORKSPACE/godot/assets/model_library/packs/"
           cp LICENSE "$GITHUB_WORKSPACE/godot/assets/model_library/LICENSE"
-          printf '%s\n' \\
-            'Kenney CC0 1.0 assets via https://github.com/Hidencod/tge-assets' \\
-            'Included packs: animated characters, castle, fantasy town, graveyard, modular cave/dungeon, nature, pirate, platformer, retro fantasy, survival, tower defense, pets and props.' \\
-            'Excluded: city-kit-commercial.' \\
-            > "$GITHUB_WORKSPACE/godot/assets/model_library/ASSET_SOURCES.txt"
+          cat > "$GITHUB_WORKSPACE/godot/assets/model_library/ASSET_SOURCES.txt" <<'EOF'
+Kenney CC0 1.0 assets via https://github.com/Hidencod/tge-assets
+Included packs: animated characters, castle, fantasy town, graveyard, modular cave/dungeon, nature, pirate, platformer, retro fantasy, survival, tower defense, pets and props.
+Excluded: city-kit-commercial.
+EOF
       - name: Install Java
         uses: actions/setup-java@v5
         with:
