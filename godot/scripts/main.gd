@@ -9,6 +9,8 @@ var player: CharacterBody3D
 var enemy: CharacterBody3D
 var gems: Array[Node3D] = []
 var hp := 5
+var enemy_hp := 3
+var enemies_defeated := 0
 var collected := 0
 var attack_cooldown := 0.0
 var hurt_cooldown := 0.0
@@ -109,6 +111,7 @@ func _build_player() -> void:
 func _build_enemy() -> void:
 	enemy = CharacterBody3D.new()
 	enemy.name = "Dungeon Slime"
+	enemy_hp = 3
 	var body := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.72
@@ -227,11 +230,17 @@ func _attack() -> void:
 	attack_cooldown = 0.55
 	var distance := player.global_position.distance_to(enemy.global_position)
 	if distance < 2.7:
-		enemy.queue_free()
-		enemy = _spawn_enemy()
+		enemy_hp -= 1
+		if enemy_hp <= 0:
+			enemies_defeated += 1
+			enemy.queue_free()
+			enemy = _spawn_enemy()
+		_update_hud()
 
 func _spawn_enemy() -> CharacterBody3D:
 	var e := CharacterBody3D.new()
+	e.name = "Dungeon Slime"
+	enemy_hp = 3
 	var body := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.72
@@ -246,7 +255,8 @@ func _spawn_enemy() -> CharacterBody3D:
 	collision.shape = shape
 	collision.position.y = 0.65
 	e.add_child(collision)
-	e.position = Vector3(10,0,10)
+	var spawn_points := [Vector3(10,0,10), Vector3(-10,0,-10), Vector3(10,0,-10), Vector3(-10,0,10)]
+	e.position = spawn_points[enemies_defeated % spawn_points.size()]
 	add_child(e)
 	return e
 
@@ -262,18 +272,18 @@ func _finish(won: bool) -> void:
 	game_over = true
 	victory = won
 	hint.text = "ПОБЕДА! Портал открыт. Первая глава пройдена." if won else "Мико выбыл. Нажми кнопку перезапуска."
+	var restart := Button.new()
+	restart.text = "ИГРАТЬ СНОВА"
+	restart.position = Vector2(540,500)
+	restart.size = Vector2(200,75)
+	restart.pressed.connect(func(): get_tree().reload_current_scene())
+	get_child(get_child_count()-1).add_child(restart)
 	if not won:
-		var restart := Button.new()
-		restart.text = "ЗАНОВО"
-		restart.position = Vector2(560,500)
-		restart.size = Vector2(180,75)
-		restart.pressed.connect(func(): get_tree().reload_current_scene())
-		get_child( get_child_count()-1 ).add_child(restart)
 
 func _update_hud() -> void:
 	if is_instance_valid(hud):
-		hud.text = "МИКО   ♥ %d     КРИСТАЛЛЫ %d/%d" % [hp,collected,GEM_COUNT]
-		quest.text = "Задание: собери все кристаллы и очисти Забытый склеп"
+		hud.text = "МИКО   ♥ %d     КРИСТАЛЛЫ %d/%d     ПОБЕЖДЕНО СЛИЗНЕЙ %d" % [hp,collected,GEM_COUNT,enemies_defeated]
+		quest.text = "Задание: собери кристаллы и отбейся от слизней в Забытом склепе"
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
